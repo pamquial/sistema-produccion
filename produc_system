@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestión de Producción</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --success: #2ecc71;
+            --warning: #f39c12;
+            --cheese: #f1c40f;
+            --pitmaster: #9b59b6;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .brand-selector {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .brand-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .brand-cheese {
+            background: var(--cheese);
+            color: #333;
+        }
+        
+        .brand-pitmaster {
+            background: var(--pitmaster);
+            color: white;
+        }
+        
+        .brand-active {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        
+        .brand-inactive {
+            opacity: 0.7;
+        }
+        
+        h1, h2, h3 {
+            margin-bottom: 15px;
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--light);
+            flex-wrap: wrap;
+        }
+        
+        .tab {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .tab.active {
+            background: var(--secondary);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 25px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: var(--light);
+            font-weight: bold;
+        }
+        
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: var(--primary);
+        }
+        
+        .btn-danger {
+            background: var(--accent);
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-success {
+            background: var(--success);
+        }
+        
+        .btn-success:hover {
+            background: #27ae60;
+        }
+        
+        .btn-warning {
+            background: var(--warning);
+        }
+        
+        .production-result {
+            background: var(--success);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .export-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .ingrediente-receta {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .week-day-inputs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .week-day-input {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .calculator-receta {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .production-summary {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .search-box {
+            margin-bottom: 15px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        .historical-data {
+            margin-top: 30px;
+        }
+        
+        .chart-container {
+            margin-top: 20px;
+            height: 300px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .daily-production {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .ingrediente-item {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        
+        .ingredientes-container {
+            margin-top: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .week-day-inputs {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+            
+            .ingrediente-receta, .calculator-receta, .ingrediente-item {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema de Gestión de Producción</h1>
+            <div class="brand-selector">
+                <button class="brand-btn brand-cheese brand-active" id="brand-cheese">Cheese´N Burger</button>
+                <button class="brand-btn brand-pitmaster brand-inactive" id="brand-pitmaster">Pit Masters</button>
+            </div>
+            <div class="export-buttons">
+                <button class="btn-success" id="exportar-recetas">Exportar Recetas</button>
+                <button class="btn-success" id="exportar-ingredientes">Exportar Ingredientes</button>
+                <button class="btn-success" id="exportar-produccion">Exportar Producción</button>
+                <button class="btn-success" id="exportar-historico">Exportar Histórico</button>
+                <button class="btn-warning" id="exportar-todo">Exportar Todo</button>
+                <button class="btn-danger" id="limpiar-produccion">Limpiar Producción</button>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="ingredientes">Gestión de Ingredientes</div>
+            <div class="tab" data-tab="recetas">Gestión de Recetas</div>
+            <div class="tab" data-tab="produccion">Cálculo de Producción</div>
+            <div class="tab" data-tab="historico">Histórico y Análisis</div>
+            <div class="tab" data-tab="calculadora">Calculadora de Producción</div>
+        </div>
+        
+        <div class="tab-content active" id="ingredientes">
+            <h2>Gestión de Ingredientes</h2>
+            <div class="form-group">
+                <label for="nombre-ingrediente">Nombre del Ingrediente:</label>
+                <input type="text" id="nombre-ingrediente" placeholder="Nombre del ingrediente">
+            </div>
+            
+            <div class="form-group">
+                <label for="unidad-ingrediente">Unidad de Medida:</label>
+                <select id="unidad-ingrediente">
+                    <option value="g">Gramos (g)</option>
+                    <option value="kg">Kilogramos (kg)</option>
+                    <option value="ml">Mililitros (ml)</option>
+                    <option value="l">Litros (l)</option>
+                    <option value="unidades">Unidades</option>
+                    <option value="otros">Otros</option>
+                </select>
+            </div>
+            
+            <button id="agregar-ingrediente">Agregar Ingrediente</button>
+            
+            <div class="search-box">
+                <input type="text" id="buscar-ingrediente" placeholder="Buscar ingrediente...">
+            </div>
+            
+            <h3>Ingredientes Existentes</h3>
+            <table id="tabla-ingredientes">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Unidad</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Los ingredientes se agregarán aquí dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content" id="recetas">
+            <h2>Gestión de Recetas - <span id="current-brand">Cheese´N Burger</span></h2>
+            <div class="form-group">
+                <label for="nombre-receta">Nombre de la Receta:</label>
+                <input type="text" id="nombre-receta" placeholder="Nombre de la receta">
+            </div>
+            
+            <div class="form-group">
+                <label for="categoria-receta">Categoría:</label>
+                <select id="categoria-receta">
+                    <option value="hamburguesas">Hamburguesas</option>
+                    <option value="sandwichs">Sándwichs</option>
+                    <option value="acompanamientos">Acompañamientos</option>
+                    <option value="bebidas">Bebidas</option>
+                    <option value="salsas">Salsas</option>
+                    <option value="otros">Otros</option>
+                </select>
+            </div>
+            
+            <h3>Ingredientes</h3>
+            <div id="ingredientes-receta">
+                <!-- Los ingredientes de la receta se agregarán aquí -->
+            </div>
+            
+            <div class="form-group">
+                <button id="agregar-ingrediente-receta">+ Agregar Ingrediente</button>
+            </div>
+            
+            <button id="guardar-receta">Guardar Receta</button>
+            
+            <div class="search-box">
+                <input type="text" id="buscar-receta" placeholder="Buscar receta...">
+            </div>
+            
+            <h3>Recetas Guardadas</h3>
+            <table id="tabla-recetas">
+                <thead>
+                    <tr>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Ingredientes</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Las recetas se agregarán aquí dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="tab-content" id="produccion">
+            <h2>Cálculo de Producción - <span id="current-brand-production">Cheese´N Burger</span></h2>
+            <div class="form-group">
+                <label for="select-receta">Seleccionar Receta:</label>
+                <select id="select-receta">
+                    <option value="">-- Seleccione una receta --</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="fecha-produccion">Fecha de producción:</label>
+                <input type="date" id="fecha-produccion">
+            </div>
+            
+            <h3>Ventas por Día de la Semana (Promedio)</h3>
+            <div class="week-day-inputs">
+                <div class="week-day-input">
+                    <label for="lunes">Lunes:</label>
+                    <input type="number" id="lunes" placeholder="0" min="0">
+                </div>
+                <div class="week-day-input">
+                    <label for="martes">Martes:</label>
+                    <input type="number" id="martes" placeholder="0" min="0">
+                </div>
+                <div class="week-day-input">
+                    <label for="miercoles">Miércoles:</label>
+                    <input type="number" id="miercoles" placeholder="0" min="0">
+                </div>
+                <div class="week-day-input">
+                    <label for="jueves">Jueves:</label>
+                    <input type="number" id="jueves" placeholder="0" min="0">
+                </div>
+                <div class="week-day-input">
+                    <label for="viernes">Viernes:</label>
+                    <input type="number" id="viernes" placeholder="0" min="0">
+                </div>
+                <div class="week-day-input">
+                    <label for="sabado">Sábado:</label>
+                    <input type="number" id="sabado" placeholder="0" min="0">
+                </div>
+                <div class="week-day-input">
+                    <label for="domingo">Domingo:</label>
+                    <input type="number" id="domingo" placeholder="0" min="0">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="dias-produccion">Días a producir:</label>
+                <input type="number" id="dias-produccion" value="7" min="1">
+            </div>
+            
+            <button id="calcular-produccion">Calcular Producción</button>
+            
+            <div id="resultado-produccion" class="production-result">
+                <!-- El resultado del cálculo aparecerá aquí -->
+            </div>
+            
+            <h3>Detalle de Ingredientes Requeridos</h3>
+            <table id="tabla-ingredientes-requeridos">
+                <thead>
+                    <tr>
+                        <th>Ingrediente</th>
+                        <th>Cantidad Requerida</th>
+                        <th>Unidad</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Los ingredientes requeridos se mostrarán aquí -->
+                </tbody>
+            </table>
+            
+            <div class="form-group" style="margin-top: 20px;">
+                <button id="guardar-produccion" class="btn-success">Guardar Registro de Producción</button>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="historico">
+            <h2>Histórico y Análisis de Producción</h2>
+            
+            <div class="form-group">
+                <label for="select-receta-historico">Seleccionar Receta para análisis:</label>
+                <select id="select-receta-historico">
+                    <option value="">-- Todas las recetas --</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="rango-fechas">Rango de fechas:</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="date" id="fecha-inicio" style="flex: 1;">
+                    <span style="line-height: 40px;">a</span>
+                    <input type="date" id="fecha-fin" style="flex: 1;">
+                </div>
+            </div>
+            
+            <button id="analizar-produccion">Analizar Producción</button>
+            
+            <div class="stats-grid" id="estadisticas-produccion">
+                <!-- Las estadísticas se mostrarán aquí -->
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="production-chart"></canvas>
+            </div>
+            
+            <h3 style="margin-top: 30px;">Registros de Producción</h3>
+            <table id="tabla-historico">
+                <thead>
+                    <tr>
+                        <th>Fecha</th>
+                        <th>Receta</th>
+                        <th>Cantidad Producida</th>
+                        <th>Venta Promedio Diaria</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- El histórico se mostrará aquí -->
+                </tbody>
+            </table>
+            
+            <div class="daily-production">
+                <h3>Producción por Día de la Semana</h3>
+                <p>Ingrese las unidades promedio que salen de cada receta por día:</p>
+                
+                <div id="produccion-diaria">
+                    <!-- Formulario de producción diaria -->
+                </div>
+                
+                <button id="guardar-produccion-diaria" class="btn-success" style="margin-top: 15px;">Guardar Producción Diaria</button>
+                <button id="finalizar-produccion-semanal" class="btn-warning" style="margin-top: 15px;">Finalizar y Exportar Producción Semanal</button>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="calculadora">
+            <h2>Calculadora de Producción - <span id="current-brand-calculator">Cheese´N Burger</span></h2>
+            <p>Seleccione las recetas y cantidades para calcular la producción total</p>
+            
+            <div id="recetas-calculadora">
+                <div class="calculator-receta">
+                    <select class="select-receta-calc">
+                        <option value="">-- Seleccione una receta --</option>
+                    </select>
+                    <input type="number" class="cantidad-receta" placeholder="Cantidad" min="1" value="1">
+                    <button class="btn-danger" onclick="quitarReceta(this)">Quitar</button>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <button id="agregar-receta-calc">+ Agregar otra receta</button>
+            </div>
+            
+            <button id="calcular-total">Calcular Producción Total</button>
+            <button id="guardar-calculo" class="btn-success">Guardar en Histórico</button>
+            <button id="exportar-calculo" class="btn-warning">Exportar a Excel</button>
+            
+            <div id="resultado-calculadora" class="production-result">
+                <!-- El resultado del cálculo aparecerá aquí -->
+            </div>
+            
+            <div class="production-summary">
+                <h3>Resumen de Producción</h3>
+                <table id="tabla-resumen-calculadora">
+                    <thead>
+                        <tr>
+                            <th>Ingrediente</th>
+                            <th>Cantidad Total Requerida</th>
+                            <th>Unidad</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- El resumen de ingredientes aparecerá aquí -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de la aplicación
+        let currentBrand = 'cheese'; // 'cheese' o 'pitmaster'
+        let ingredientes = [];
+        let recetas = {
+            cheese: [],
+            pitmaster: []
+        };
+        let produccionData = [];
+        let historicalData = {
+            cheese: [],
+            pitmaster: []
+        };
+        let weeklyProduction = {
+            cheese: {},
+            pitmaster: {}
+        };
+        let productionChart = null;
+        let calculadoraData = null;
+        
+        // Cargar datos desde localStorage al iniciar
+        function cargarDatos() {
+            const ingredientesGuardados = localStorage.getItem('ingredientes');
+            const recetasGuardadas = localStorage.getItem('recetas');
+            const historicoGuardado = localStorage.getItem('historicoProduccion');
+            const weeklyGuardado = localStorage.getItem('produccionSemanal');
+            
+            if (ingredientesGuardados) {
+                ingredientes = JSON.parse(ingredientesGuardados);
+            }
+            
+            if (recetasGuardadas) {
+                const datos = JSON.parse(recetasGuardadas);
+                if (datos.cheese) recetas.cheese = datos.cheese;
+                if (datos.pitmaster) recetas.pitmaster = datos.pitmaster;
+            }
+            
+            if (historicoGuardado) {
+                const datos = JSON.parse(historicoGuardado);
+                if (datos.cheese) historicalData.cheese = datos.cheese;
+                if (datos.pitmaster) historicalData.pitmaster = datos.pitmaster;
+            }
+            
+            if (weeklyGuardado) {
+                const datos = JSON.parse(weeklyGuardado);
+                if (datos.cheese) weeklyProduction.cheese = datos.cheese;
+                if (datos.pitmaster) weeklyProduction.pitmaster = datos.pitmaster;
+            }
+            
+            // Establecer fecha actual por defecto
+            const hoy = new Date();
+            const fechaFormateada = hoy.toISOString().split('T')[0];
+            document.getElementById('fecha-produccion').value = fechaFormateada;
+            
+            // Establecer rango de fechas por defecto (últimos 30 días)
+            const hace30Dias = new Date();
+            hace30Dias.setDate(hace30Dias.getDate() - 30);
+            document.getElementById('fecha-inicio').value = hace30Dias.toISOString().split('T')[0];
+            document.getElementById('fecha-fin').value = fechaFormateada;
+            
+            actualizarInterfaz();
+            actualizarProduccionDiaria();
+        }
+        
+        // Guardar datos en localStorage
+        function guardarDatos() {
+            localStorage.setItem('ingredientes', JSON.stringify(ingredientes));
+            localStorage.setItem('recetas', JSON.stringify(recetas));
+            localStorage.setItem('historicoProduccion', JSON.stringify(historicalData));
+            localStorage.setItem('produccionSemanal', JSON.stringify(weeklyProduction));
+        }
+        
+        // Cambiar entre marcas
+        document.getElementById('brand-cheese').addEventListener('click', () => {
+            currentBrand = 'cheese';
+            document.getElementById('brand-cheese').classList.add('brand-active');
+            document.getElementById('brand-cheese').classList.remove('brand-inactive');
+            document.getElementById('brand-pitmaster').classList.add('brand-inactive');
+            document.getElementById('brand-pitmaster').classList.remove('brand-active');
+            actualizarInterfaz();
+            actualizarProduccionDiaria();
+        });
+        
+        document.getElementById('brand-pitmaster').addEventListener('click', () => {
+            currentBrand = 'pitmaster';
+            document.getElementById('brand-pitmaster').classList.add('brand-active');
+            document.getElementById('brand-pitmaster').classList.remove('brand-inactive');
+            document.getElementById('brand-cheese').classList.add('brand-inactive');
+            document.getElementById('brand-cheese').classList.remove('brand-active');
+            actualizarInterfaz();
+            actualizarProduccionDiaria();
+        });
+        
+        // Funcionalidad de pestañas
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Desactivar todas las pestañas y contenidos
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+                
+                // Activar la pestaña y contenido seleccionados
+                tab.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+                
+                // Si es la pestaña de histórico, actualizar la tabla
+                if (tabId === 'historico') {
+                    actualizarTablaHistorico();
+                }
+            });
+        });
+        
+        // Gestión de ingredientes
+        document.getElementById('agregar-ingrediente').addEventListener('click', () => {
+            const nombre = document.getElementById('nombre-ingrediente').value.trim();
+            const unidad = document.getElementById('unidad-ingrediente').value;
+            
+            if (!nombre) {
+                alert('Por favor, ingrese un nombre para el ingrediente.');
+                return;
+            }
+            
+            // Verificar si ya existe el ingrediente
+            if (ingredientes.some(i => i.nombre.toLowerCase() === nombre.toLowerCase())) {
+                alert('Ya existe un ingrediente con ese nombre.');
+                return;
+            }
+            
+            ingredientes.push({ nombre, unidad });
+            actualizarTablaIngredientes();
+            guardarDatos();
+            
+            // Limpiar campo
+            document.getElementById('nombre-ingrediente').value = '';
+        });
+        
+        // Búsqueda de ingredientes
+        document.getElementById('buscar-ingrediente').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filas = document.querySelectorAll('#tabla-ingredientes tbody tr');
+            
+            filas.forEach(fila => {
+                const nombre = fila.querySelector('td:first-child').textContent.toLowerCase();
+                if (nombre.includes(searchTerm)) {
+                    fila.style.display = '';
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+        });
+        
+        function actualizarTablaIngredientes() {
+            const tabla = document.getElementById('tabla-ingredientes').querySelector('tbody');
+            tabla.innerHTML = '';
+            
+            // Ordenar alfabéticamente
+            const ingredientesOrdenados = [...ingredientes].sort((a, b) => a.nombre.localeCompare(b.nombre));
+            
+            ingredientesOrdenados.forEach((ingrediente, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${ingrediente.nombre}</td>
+                    <td>${ingrediente.unidad}</td>
+                    <td>
+                        <button class="btn-danger" onclick="eliminarIngrediente(${index})">Eliminar</button>
+                    </td>
+                `;
+                tabla.appendChild(row);
+            });
+        }
+        
+        function eliminarIngrediente(index) {
+            // Verificar si el ingrediente está siendo usado en alguna receta
+            const enUso = Object.values(recetas).some(recetasMarca => 
+                recetasMarca.some(receta => 
+                    receta.ingredientes.some(ing => ing.nombre === ingredientes[index].nombre)
+                )
+            );
+            
+            if (enUso) {
+                alert('No se puede eliminar este ingrediente porque está siendo utilizado en una o más recetas.');
+                return;
+            }
+            
+            if (confirm('¿Está seguro de que desea eliminar este ingrediente?')) {
+                ingredientes.splice(index, 1);
+                actualizarTablaIngredientes();
+                guardarDatos();
+            }
+        }
+        
+        // Actualizar toda la interfaz según la marca seleccionada
+        function actualizarInterfaz() {
+            const brandName = currentBrand === 'cheese' ? 'Cheese´N Burger' : 'Pit Masters';
+            document.getElementById('current-brand').textContent = brandName;
+            document.getElementById('current-brand-production').textContent = brandName;
+            document.getElementById('current-brand-calculator').textContent = brandName;
+            
+            actualizarTablaIngredientes();
+            actualizarTablaRecetas();
+            actualizarSelectRecetas();
+            actualizarSelectCalculadora();
+            actualizarSelectHistorico();
+        }
+        
+        // Gestión de recetas
+        document.getElementById('agregar-ingrediente-receta').addEventListener('click', () => {
+            if (ingredientes.length === 0) {
+                alert('Primero debe agregar ingredientes en la pestaña "Gestión de Ingredientes".');
+                document.querySelector('[data-tab="ingredientes"]').click();
+                return;
+            }
+            
+            const contenedor = document.getElementById('ingredientes-receta');
+            const div = document.createElement('div');
+            div.className = 'ingrediente-receta';
+            div.innerHTML = `
+                <select class="ingrediente-select">
+                    <option value="">-- Seleccione un ingrediente --</option>
+                    ${ingredientes.map(i => `<option value="${i.nombre}" data-unidad="${i.unidad}">${i.nombre} (${i.unidad})</option>`).join('')}
+                </select>
+                <input type="number" class="cantidad-ingrediente" placeholder="Cantidad" min="0" step="0.1">
+                <span class="unidad-ingrediente" style="padding: 10px; background: #f0f0f0; border-radius: 4px;"></span>
+                <button class="btn-danger" onclick="this.parentElement.remove()">Eliminar</button>
+            `;
+            
+            // Agregar evento para actualizar la unidad cuando se seleccione un ingrediente
+            const select = div.querySelector('.ingrediente-select');
+            select.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const unidad = selectedOption.getAttribute('data-unidad');
+                div.querySelector('.unidad-ingrediente').textContent = unidad;
+            });
+            
+            contenedor.appendChild(div);
+        });
+        
+        // Búsqueda de recetas
+        document.getElementById('buscar-receta').addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filas = document.querySelectorAll('#tabla-recetas tbody tr');
+            
+            filas.forEach(fila => {
+                const nombre = fila.querySelector('td:first-child').textContent.toLowerCase();
+                if (nombre.includes(searchTerm)) {
+                    fila.style.display = '';
+                } else {
+                    fila.style.display = 'none';
+                }
+            });
+        });
+        
+        document.getElementById('guardar-receta').addEventListener('click', () => {
+            const nombre = document.getElementById('nombre-receta').value.trim();
+            const categoria = document.getElementById('categoria-receta').value;
+            const ingredientesElements = document.querySelectorAll('#ingredientes-receta > div');
+            
+            if (!nombre) {
+                alert('Por favor, ingrese un nombre para la receta.');
+                return;
+            }
+            
+            if (ingredientesElements.length === 0) {
+                alert('Por favor, agregue al menos un ingrediente a la receta.');
+                return;
+            }
+            
+            const ingredientesReceta = [];
+            let error = false;
+            
+            ingredientesElements.forEach(el => {
+                const select = el.querySelector('.ingrediente-select');
+                const input = el.querySelector('.cantidad-ingrediente');
+                
+                if (!select.value || !input.value || parseFloat(input.value) <= 0) {
+                    error = true;
+                    return;
+                }
+                
+                // Encontrar la unidad del ingrediente
+                const ingrediente = ingredientes.find(i => i.nombre === select.value);
+                
+                ingredientesReceta.push({
+                    nombre: select.value,
+                    cantidad: parseFloat(input.value),
+                    unidad: ingrediente ? ingrediente.unidad : 'g'
+                });
+            });
+            
+            if (error) {
+                alert('Por favor, complete todos los campos de ingredientes con valores válidos.');
+                return;
+            }
+            
+            // Verificar si ya existe una receta con ese nombre en la marca actual
+            if (recetas[currentBrand].some(r => r.nombre === nombre)) {
+                if (!confirm('Ya existe una receta con ese nombre. ¿Desea reemplazarla?')) {
+                    return;
+                }
+                // Eliminar la receta existente
+                recetas[currentBrand] = recetas[currentBrand].filter(r => r.nombre !== nombre);
+            }
+            
+            recetas[currentBrand].push({ 
+                nombre, 
+                categoria,
+                ingredientes: ingredientesReceta 
+            });
+            actualizarInterfaz();
+            guardarDatos();
+            
+            // Limpiar campos
+            document.getElementById('nombre-receta').value = '';
+            document.getElementById('ingredientes-receta').innerHTML = '';
+        });
+        
+        function actualizarTablaRecetas() {
+            const tabla = document.getElementById('tabla-recetas').querySelector('tbody');
+            tabla.innerHTML = '';
+            
+            recetas[currentBrand].forEach((receta, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${receta.nombre}</td>
+                    <td>${receta.categoria}</td>
+                    <td>${receta.ingredientes.map(i => `${i.nombre} (${i.cantidad} ${i.unidad})`).join(', ')}</td>
+                    <td>
+                        <button class="btn-danger" onclick="eliminarReceta(${index})">Eliminar</button>
+                    </td>
+                `;
+                tabla.appendChild(row);
+            });
+        }
+        
+        function actualizarSelectRecetas() {
+            const select = document.getElementById('select-receta');
+            select.innerHTML = '<option value="">-- Seleccione una receta --</option>';
+            
+            recetas[currentBrand].forEach(receta => {
+                const option = document.createElement('option');
+                option.value = receta.nombre;
+                option.textContent = receta.nombre;
+                select.appendChild(option);
+            });
+        }
+        
+        function actualizarSelectCalculadora() {
+            const selects = document.querySelectorAll('.select-receta-calc');
+            selects.forEach(select => {
+                const currentValue = select.value;
+                select.innerHTML = '<option value="">-- Seleccione una receta --</option>';
+                
+                recetas[currentBrand].forEach(receta => {
+                    const option = document.createElement('option');
+                    option.value = receta.nombre;
+                    option.textContent = receta.nombre;
+                    select.appendChild(option);
+                });
+                
+                // Restaurar el valor seleccionado si aún existe
+                if (recetas[currentBrand].some(r => r.nombre === currentValue)) {
+                    select.value = currentValue;
+                }
+            });
+        }
+        
+        function actualizarSelectHistorico() {
+            const select = document.getElementById('select-receta-historico');
+            select.innerHTML = '<option value="">-- Todas las recetas --</option>';
+            
+            recetas[currentBrand].forEach(receta => {
+                const option = document.createElement('option');
+                option.value = receta.nombre;
+                option.textContent = receta.nombre;
+                select.appendChild(option);
+            });
+        }
+        
+        function eliminarReceta(index) {
+            if (confirm('¿Está seguro de que desea eliminar esta receta?')) {
+                recetas[currentBrand].splice(index, 1);
+                actualizarInterfaz();
+                guardarDatos();
+            }
+        }
+        
+        // Cálculo de producción
+        document.getElementById('calcular-produccion').addEventListener('click', () => {
+            const recetaNombre = document.getElementById('select-receta').value;
+            const diasProduccion = parseInt(document.getElementById('dias-produccion').value) || 7;
+            
+            if (!recetaNombre) {
+                alert('Por favor, seleccione una receta.');
+                return;
+            }
+            
+            const receta = recetas[currentBrand].find(r => r.nombre === recetaNombre);
+            if (!receta) return;
+            
+            // Calcular venta promedio semanal
+            const ventas = {
+                lunes: parseInt(document.getElementById('lunes').value) || 0,
+                martes: parseInt(document.getElementById('martes').value) || 0,
+                miercoles: parseInt(document.getElementById('miercoles').value) || 0,
+                jueves: parseInt(document.getElementById('jueves').value) || 0,
+                viernes: parseInt(document.getElementById('viernes').value) || 0,
+                sabado: parseInt(document.getElementById('sabado').value) || 0,
+                domingo: parseInt(document.getElementById('domingo').value) || 0
+            };
+            
+            const ventaSemanal = Object.values(ventas).reduce((sum, venta) => sum + venta, 0);
+            const ventaPromedioDiaria = ventaSemanal / 7;
+            const produccionRequerida = Math.ceil(ventaPromedioDiaria * diasProduccion);
+            
+            // Guardar datos de producción
+            produccionData = {
+                receta: recetaNombre,
+                ventas,
+                ventaSemanal,
+                ventaPromedioDiaria,
+                diasProduccion,
+                produccionRequerida,
+                fecha: new Date().toLocaleString(),
+                ingredientesRequeridos: receta.ingredientes.map(ing => ({
+                    nombre: ing.nombre,
+                    cantidad: ing.cantidad * produccionRequerida,
+                    unidad: ing.unidad
+                }))
+            };
+            
+            // Mostrar resultado
+            document.getElementById('resultado-produccion').textContent = 
+                `Producción requerida: ${produccionRequerida} unidades para ${diasProduccion} días`;
+            
+            // Calcular ingredientes requeridos
+            const tablaIngredientes = document.getElementById('tabla-ingredientes-requeridos').querySelector('tbody');
+            tablaIngredientes.innerHTML = '';
+            
+            produccionData.ingredientesRequeridos.forEach(ing => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${ing.nombre}</td>
+                    <td>${ing.cantidad.toFixed(2)}</td>
+                    <td>${ing.unidad}</td>
+                `;
+                tablaIngredientes.appendChild(row);
+            });
+        });
+        
+        // Guardar registro de producción en el histórico
+        document.getElementById('guardar-produccion').addEventListener('click', () => {
+            if (!produccionData.receta) {
+                alert('Primero debe calcular la producción.');
+                return;
+            }
+            
+            const fechaProduccion = document.getElementById('fecha-produccion').value;
+            if (!fechaProduccion) {
+                alert('Por favor, seleccione una fecha de producción.');
+                return;
+            }
+            
+            const registro = {
+                fecha: fechaProduccion,
+                receta: produccionData.receta,
+                cantidad: produccionData.produccionRequerida,
+                ventaPromedio: produccionData.ventaPromedioDiaria,
+                marca: currentBrand
+            };
+            
+            historicalData[currentBrand].push(registro);
+            guardarDatos();
+            
+            alert('Registro de producción guardado correctamente.');
+        });
+        
+        // Calculadora de producción
+        document.getElementById('agregar-receta-calc').addEventListener('click', () => {
+            if (recetas[currentBrand].length === 0) {
+                alert('Primero debe agregar recetas en la pestaña "Gestión de Recetas".');
+                document.querySelector('[data-tab="recetas"]').click();
+                return;
+            }
+            
+            const contenedor = document.getElementById('recetas-calculadora');
+            const div = document.createElement('div');
+            div.className = 'calculator-receta';
+            div.innerHTML = `
+                <select class="select-receta-calc">
+                    <option value="">-- Seleccione una receta --</option>
+                </select>
+                <input type="number" class="cantidad-receta" placeholder="Cantidad" min="1" value="1">
+                <button class="btn-danger" onclick="quitarReceta(this)">Quitar</button>
+            `;
+            contenedor.appendChild(div);
+            actualizarSelectCalculadora();
+        });
+        
+        function quitarReceta(boton) {
+            if (document.querySelectorAll('.calculator-receta').length > 1) {
+                boton.parentElement.remove();
+            } else {
+                alert('Debe haber al menos una receta en la calculadora.');
+            }
+        }
+        
+        document.getElementById('calcular-total').addEventListener('click', () => {
+            const recetasElements = document.querySelectorAll('.calculator-receta');
+            const ingredientesTotales = {};
+            
+            let error = false;
+            let totalRecetas = 0;
+            
+            recetasElements.forEach(el => {
+                const select = el.querySelector('.select-receta-calc');
+                const input = el.querySelector('.cantidad-receta');
+                
+                if (!select.value || !input.value || parseInt(input.value) <= 0) {
+                    error = true;
+                    return;
+                }
+                
+                const receta = recetas[currentBrand].find(r => r.nombre === select.value);
+                if (!receta) return;
+                
+                const cantidad = parseInt(input.value);
+                totalRecetas += cantidad;
+                
+                // Sumar los ingredientes de esta receta
+                receta.ingredientes.forEach(ing => {
+                    if (!ingredientesTotales[ing.nombre]) {
+                        ingredientesTotales[ing.nombre] = {
+                            cantidad: 0,
+                            unidad: ing.unidad
+                        };
+                    }
+                    ingredientesTotales[ing.nombre].cantidad += ing.cantidad * cantidad;
+                });
+            });
+            
+            if (error) {
+                alert('Por favor, complete todos los campos de recetas con valores válidos.');
+                return;
+            }
+            
+            // Guardar datos de la calculadora
+            calculadoraData = {
+                totalRecetas,
+                ingredientesTotales,
+                recetas: Array.from(recetasElements).map(el => {
+                    const select = el.querySelector('.select-receta-calc');
+                    const input = el.querySelector('.cantidad-receta');
+                    return {
+                        receta: select.value,
+                        cantidad: parseInt(input.value)
+                    };
+                })
+            };
+            
+            // Mostrar resultado
+            document.getElementById('resultado-calculadora').textContent = 
+                `Producción total: ${totalRecetas} unidades de ${recetasElements.length} tipo(s) de recetas`;
+            
+            // Mostrar resumen de ingredientes
+            const tablaResumen = document.getElementById('tabla-resumen-calculadora').querySelector('tbody');
+            tablaResumen.innerHTML = '';
+            
+            for (const [nombre, datos] of Object.entries(ingredientesTotales)) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${nombre}</td>
+                    <td>${datos.cantidad.toFixed(2)}</td>
+                    <td>${datos.unidad}</td>
+                `;
+                tablaResumen.appendChild(row);
+            }
+        });
+        
+        // Guardar cálculo en histórico
+        document.getElementById('guardar-calculo').addEventListener('click', () => {
+            if (!calculadoraData) {
+                alert('Primero debe calcular la producción.');
+                return;
+            }
+            
+            const fecha = new Date().toISOString().split('T')[0];
+            
+            // Guardar cada receta individualmente en el histórico
+            calculadoraData.recetas.forEach(item => {
+                const registro = {
+                    fecha: fecha,
+                    receta: item.receta,
+                    cantidad: item.cantidad,
+                    ventaPromedio: 0, // No aplica para cálculos manuales
+                    marca: currentBrand,
+                    tipo: 'calculadora'
+                };
+                
+                historicalData[currentBrand].push(registro);
+            });
+            
+            guardarDatos();
+            alert('Cálculo guardado en el histórico correctamente.');
+        });
+        
+        // Exportar cálculo a Excel
+        document.getElementById('exportar-calculo').addEventListener('click', () => {
+            if (!calculadoraData) {
+                alert('Primero debe calcular la producción.');
+                return;
+            }
+            
+            exportarCalculo();
+        });
+        
+        function exportarCalculo() {
+            const workbook = XLSX.utils.book_new();
+            const brandName = currentBrand === 'cheese' ? 'Cheese_N_Burger' : 'Pit_Masters';
+            
+            // Hoja de resumen
+            const resumenData = [{
+                'Total de unidades': calculadoraData.totalRecetas,
+                'Número de recetas diferentes': calculadoraData.recetas.length,
+                'Fecha de cálculo': new Date().toLocaleString()
+            }];
+            
+            const wsResumen = XLSX.utils.json_to_sheet(resumenData);
+            XLSX.utils.book_append_sheet(workbook, wsResumen, "Resumen");
+            
+            // Hoja de recetas
+            const recetasData = calculadoraData.recetas.map(item => ({
+                'Receta': item.receta,
+                'Cantidad': item.cantidad
+            }));
+            
+            const wsRecetas = XLSX.utils.json_to_sheet(recetasData);
+            XLSX.utils.book_append_sheet(workbook, wsRecetas, "Recetas");
+            
+            // Hoja de ingredientes
+            const ingredientesData = [];
+            for (const [nombre, datos] of Object.entries(calculadoraData.ingredientesTotales)) {
+                ingredientesData.push({
+                    'Ingrediente': nombre,
+                    'Cantidad Total': datos.cantidad.toFixed(2),
+                    'Unidad': datos.unidad
+                });
+            }
+            
+            const wsIngredientes = XLSX.utils.json_to_sheet(ingredientesData);
+            XLSX.utils.book_append_sheet(workbook, wsIngredientes, "Ingredientes");
+            
+            XLSX.writeFile(workbook, `Calculo_Produccion_${brandName}.xlsx`);
+        }
+        
+        // Actualizar formulario de producción diaria
+        function actualizarProduccionDiaria() {
+            const contenedor = document.getElementById('produccion-diaria');
+            contenedor.innerHTML = '';
+            
+            const diasSemana = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+            
+            diasSemana.forEach(dia => {
+                const diaDiv = document.createElement('div');
+                diaDiv.className = 'daily-production';
+                diaDiv.innerHTML = `<h4>${dia.charAt(0).toUpperCase() + dia.slice(1)}</h4>`;
+                
+                recetas[currentBrand].forEach(receta => {
+                    const recetaDiv = document.createElement('div');
+                    recetaDiv.className = 'ingrediente-item';
+                    recetaDiv.innerHTML = `
+                        <span>${receta.nombre}</span>
+                        <input type="number" class="cantidad-diaria" data-dia="${dia}" data-receta="${receta.nombre}" placeholder="Cantidad" min="0" value="0">
+                        <button class="btn-success guardar-diario" data-dia="${dia}" data-receta="${receta.nombre}">Guardar</button>
+                    `;
+                    diaDiv.appendChild(recetaDiv);
+                });
+                
+                contenedor.appendChild(diaDiv);
+            });
+            
+            // Agregar eventos a los botones de guardar
+            document.querySelectorAll('.guardar-diario').forEach(boton => {
+                boton.addEventListener('click', function() {
+                    const dia = this.getAttribute('data-dia');
+                    const receta = this.getAttribute('data-receta');
+                    const input = document.querySelector(`.cantidad-diaria[data-dia="${dia}"][data-receta="${receta}"]`);
+                    const cantidad = parseFloat(input.value) || 0;
+                    
+                    if (!weeklyProduction[currentBrand][dia]) {
+                        weeklyProduction[currentBrand][dia] = {};
+                    }
+                    
+                    weeklyProduction[currentBrand][dia][receta] = cantidad;
+                    guardarDatos();
+                    
+                    alert(`Producción de ${receta} para el ${dia} guardada: ${cantidad} unidades`);
+                });
+            });
+        }
+        
+        // Guardar producción diaria
+        document.getElementById('guardar-produccion-diaria').addEventListener('click', () => {
+            // Recopilar todos los datos de producción diaria
+            document.querySelectorAll('.cantidad-diaria').forEach(input => {
+                const dia = input.getAttribute('data-dia');
+                const receta = input.getAttribute('data-receta');
+                const cantidad = parseFloat(input.value) || 0;
+                
+                if (!weeklyProduction[currentBrand][dia]) {
+                    weeklyProduction[currentBrand][dia] = {};
+                }
+                
+                weeklyProduction[currentBrand][dia][receta] = cantidad;
+            });
+            
+            guardarDatos();
+            alert('Producción diaria guardada correctamente.');
+        });
+        
+        // Finalizar y exportar producción semanal
+        document.getElementById('finalizar-produccion-semanal').addEventListener('click', () => {
+            exportarProduccionSemanal();
+        });
+        
+        // Limpiar producción (solo de la empresa seleccionada)
+        document.getElementById('limpiar-produccion').addEventListener('click', () => {
+            if (confirm(`¿Está seguro de que desea limpiar todos los registros de producción de ${currentBrand === 'cheese' ? 'Cheese´N Burger' : 'Pit Masters'}? Esta acción no se puede deshacer.`)) {
+                historicalData[currentBrand] = [];
+                guardarDatos();
+                actualizarTablaHistorico();
+                alert('Registros de producción limpiados correctamente.');
+            }
+        });
+        
+        // Análisis de histórico
+        document.getElementById('analizar-produccion').addEventListener('click', () => {
+            const recetaSeleccionada = document.getElementById('select-receta-historico').value;
+            const fechaInicio = document.getElementById('fecha-inicio').value;
+            const fechaFin = document.getElementById('fecha-fin').value;
+            
+            if (!fechaInicio || !fechaFin) {
+                alert('Por favor, seleccione un rango de fechas válido.');
+                return;
+            }
+            
+            // Filtrar datos según selección
+            let datosFiltrados = historicalData[currentBrand].filter(registro => {
+                const cumpleFecha = registro.fecha >= fechaInicio && registro.fecha <= fechaFin;
+                const cumpleReceta = !recetaSeleccionada || registro.receta === recetaSeleccionada;
+                return cumpleFecha && cumpleReceta;
+            });
+            
+            if (datosFiltrados.length === 0) {
+                alert('No hay datos de producción en el rango seleccionado.');
+                return;
+            }
+            
+            // Calcular estadísticas
+            const totalProducido = datosFiltrados.reduce((sum, registro) => sum + registro.cantidad, 0);
+            const promedioDiario = totalProducido / datosFiltrados.length;
+            const recetasUnicas = [...new Set(datosFiltrados.map(r => r.receta))];
+            
+            // Mostrar estadísticas
+            const statsContainer = document.getElementById('estadisticas-produccion');
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <div>Total Producido</div>
+                    <div class="stat-value">${totalProducido}</div>
+                    <div>unidades</div>
+                </div>
+                <div class="stat-card">
+                    <div>Promedio Diario</div>
+                    <div class="stat-value">${promedioDiario.toFixed(2)}</div>
+                    <div>unidades/día</div>
+                </div>
+                <div class="stat-card">
+                    <div>Días con Producción</div>
+                    <div class="stat-value">${datosFiltrados.length}</div>
+                    <div>días</div>
+                </div>
+                <div class="stat-card">
+                    <div>Recetas Diferentes</div>
+                    <div class="stat-value">${recetasUnicas.length}</div>
+                    <div>recetas</div>
+                </div>
+            `;
+            
+            // Preparar datos para la gráfica
+            const datosGrafica = prepararDatosParaGrafica(datosFiltrados, recetaSeleccionada);
+            crearGraficaProduccion(datosGrafica);
+            
+            // Actualizar tabla de histórico
+            actualizarTablaHistorico(datosFiltrados);
+        });
+        
+        function prepararDatosParaGrafica(datos, recetaSeleccionada) {
+            // Agrupar por fecha si se seleccionó una receta específica, sino agrupar por receta
+            if (recetaSeleccionada) {
+                // Para una receta específica, mostrar producción por fecha
+                const productionByDate = {};
+                datos.forEach(registro => {
+                    if (!productionByDate[registro.fecha]) {
+                        productionByDate[registro.fecha] = 0;
+                    }
+                    productionByDate[registro.fecha] += registro.cantidad;
+                });
+                
+                return {
+                    tipo: 'fechas',
+                    etiquetas: Object.keys(productionByDate).sort(),
+                    datos: Object.values(productionByDate)
+                };
+            } else {
+                // Para todas las recetas, mostrar producción por receta
+                const productionByRecipe = {};
+                datos.forEach(registro => {
+                    if (!productionByRecipe[registro.receta]) {
+                        productionByRecipe[registro.receta] = 0;
+                    }
+                    productionByRecipe[registro.receta] += registro.cantidad;
+                });
+                
+                return {
+                    tipo: 'recetas',
+                    etiquetas: Object.keys(productionByRecipe),
+                    datos: Object.values(productionByRecipe)
+                };
+            }
+        }
+        
+        function crearGraficaProduccion(datosGrafica) {
+            const ctx = document.getElementById('production-chart').getContext('2d');
+            
+            // Destruir gráfica anterior si existe
+            if (productionChart) {
+                productionChart.destroy();
+            }
+            
+            productionChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: datosGrafica.etiquetas,
+                    datasets: [{
+                        label: datosGrafica.tipo === 'fechas' ? 'Producción por Fecha' : 'Producción por Receta',
+                        data: datosGrafica.datos,
+                        backgroundColor: datosGrafica.tipo === 'fechas' ? 'rgba(52, 152, 219, 0.7)' : 'rgba(46, 204, 113, 0.7)',
+                        borderColor: datosGrafica.tipo === 'fechas' ? 'rgba(52, 152, 219, 1)' : 'rgba(46, 204, 113, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Cantidad Producida'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: datosGrafica.tipo === 'fechas' ? 'Fechas' : 'Recetas'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function actualizarTablaHistorico(datosFiltrados = null) {
+            const tabla = document.getElementById('tabla-historico').querySelector('tbody');
+            tabla.innerHTML = '';
+            
+            const datos = datosFiltrados || historicalData[currentBrand];
+            
+            // Ordenar por fecha (más reciente primero)
+            datos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+            
+            datos.forEach(registro => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${registro.fecha}</td>
+                    <td>${registro.receta}</td>
+                    <td>${registro.cantidad}</td>
+                    <td>${registro.ventaPromedio.toFixed(2)}</td>
+                `;
+                tabla.appendChild(row);
+            });
+        }
+        
+        // Funcionalidad de exportación
+        document.getElementById('exportar-recetas').addEventListener('click', () => {
+            if (recetas[currentBrand].length === 0) {
+                alert('No hay recetas para exportar.');
+                return;
+            }
+            
+            exportarRecetas();
+        });
+        
+        document.getElementById('exportar-ingredientes').addEventListener('click', () => {
+            if (ingredientes.length === 0) {
+                alert('No hay ingredientes para exportar.');
+                return;
+            }
+            
+            exportarIngredientes();
+        });
+        
+        document.getElementById('exportar-produccion').addEventListener('click', () => {
+            if (!produccionData.receta) {
+                alert('No hay datos de producción para exportar. Calcule primero la producción.');
+                return;
+            }
+            
+            exportarProduccion();
+        });
+        
+        document.getElementById('exportar-historico').addEventListener('click', () => {
+            if (historicalData[currentBrand].length === 0) {
+                alert('No hay datos históricos para exportar.');
+                return;
+            }
+            
+            exportarHistorico();
+        });
+        
+        document.getElementById('exportar-todo').addEventListener('click', () => {
+            if (recetas[currentBrand].length === 0) {
+                alert('No hay datos para exportar.');
+                return;
+            }
+            
+            exportarTodo();
+        });
+        
+        function exportarIngredientes() {
+            const workbook = XLSX.utils.book_new();
+            
+            // Hoja de ingredientes
+            const ingredientesData = ingredientes.map(i => ({
+                'Ingrediente': i.nombre,
+                'Unidad': i.unidad
+            }));
+            
+            const wsIngredientes = XLSX.utils.json_to_sheet(ingredientesData);
+            XLSX.utils.book_append_sheet(workbook, wsIngredientes, "Ingredientes");
+            
+            XLSX.writeFile(workbook, `Ingredientes_${currentBrand}.xlsx`);
+        }
+        
+        function exportarRecetas() {
+            const workbook = XLSX.utils.book_new();
+            
+            // Hoja de resumen de recetas
+            const recetasData = recetas[currentBrand].map(r => ({
+                'Receta': r.nombre,
+                'Categoría': r.categoria,
+                'Ingredientes': r.ingredientes.map(i => `${i.nombre} (${i.cantidad} ${i.unidad})`).join(', ')
+            }));
+            
+            const wsRecetas = XLSX.utils.json_to_sheet(recetasData);
+            XLSX.utils.book_append_sheet(workbook, wsRecetas, "Resumen Recetas");
+            
+            // Hoja detallada de ingredientes por receta
+            const ingredientesData = [];
+            recetas[currentBrand].forEach(r => {
+                r.ingredientes.forEach(i => {
+                    ingredientesData.push({
+                        'Receta': r.nombre,
+                        'Ingrediente': i.nombre,
+                        'Cantidad': i.cantidad,
+                        'Unidad': i.unidad
+                    });
+                });
+            });
+            
+            const wsIngredientes = XLSX.utils.json_to_sheet(ingredientesData);
+            XLSX.utils.book_append_sheet(workbook, wsIngredientes, "Ingredientes por Receta");
+            
+            XLSX.writeFile(workbook, `Recetas_${currentBrand}.xlsx`);
+        }
+        
+        function exportarProduccion() {
+            const workbook = XLSX.utils.book_new();
+            
+            // Hoja de producción
+            const produccionSheet = [{
+                'Receta': produccionData.receta,
+                'Venta Semanal Total': produccionData.ventaSemanal,
+                'Venta Promedio Diaria': produccionData.ventaPromedioDiaria.toFixed(2),
+                'Días a Producir': produccionData.diasProduccion,
+                'Producción Requerida': produccionData.produccionRequerida,
+                'Fecha de Cálculo': produccionData.fecha
+            }];
+            
+            const wsProduccion = XLSX.utils.json_to_sheet(produccionSheet);
+            XLSX.utils.book_append_sheet(workbook, wsProduccion, "Producción");
+            
+            // Hoja de ventas por día
+            const ventasData = Object.entries(produccionData.ventas).map(([dia, cantidad]) => ({
+                'Día': dia.charAt(0).toUpperCase() + dia.slice(1),
+                'Ventas Promedio': cantidad
+            }));
+            
+            const wsVentas = XLSX.utils.json_to_sheet(ventasData);
+            XLSX.utils.book_append_sheet(workbook, wsVentas, "Ventas por Día");
+            
+            // Hoja de ingredientes requeridos
+            const ingredientesData = produccionData.ingredientesRequeridos.map(i => ({
+                'Ingrediente': i.nombre,
+                'Cantidad Requerida': i.cantidad.toFixed(2),
+                'Unidad': i.unidad
+            }));
+            
+            const wsIngredientes = XLSX.utils.json_to_sheet(ingredientesData);
+            XLSX.utils.book_append_sheet(workbook, wsIngredientes, "Ingredientes Requeridos");
+            
+            XLSX.writeFile(workbook, `Producción_${currentBrand}.xlsx`);
+        }
+        
+        function exportarHistorico() {
+            const workbook = XLSX.utils.book_new();
+            
+            // Hoja de histórico
+            const historicoData = historicalData[currentBrand].map(registro => ({
+                'Fecha': registro.fecha,
+                'Receta': registro.receta,
+                'Cantidad Producida': registro.cantidad,
+                'Venta Promedio Diaria': registro.ventaPromedio
+            }));
+            
+            const wsHistorico = XLSX.utils.json_to_sheet(historicoData);
+            XLSX.utils.book_append_sheet(workbook, wsHistorico, "Histórico de Producción");
+            
+            XLSX.writeFile(workbook, `Histórico_${currentBrand}.xlsx`);
+        }
+        
+        function exportarProduccionSemanal() {
+            const workbook = XLSX.utils.book_new();
+            const diasSemana = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
+            const brandName = currentBrand === 'cheese' ? 'Cheese_N_Burger' : 'Pit_Masters';
+            
+            // Para cada día de la semana, crear una hoja
+            diasSemana.forEach(dia => {
+                if (weeklyProduction[currentBrand][dia]) {
+                    const produccionDia = [];
+                    const ingredientesDia = {};
+                    
+                    // Procesar cada receta del día
+                    Object.entries(weeklyProduction[currentBrand][dia]).forEach(([receta, cantidad]) => {
+                        if (cantidad > 0) {
+                            // Agregar a la lista de producción del día
+                            produccionDia.push({
+                                'Receta': receta,
+                                'Cantidad': cantidad
+                            });
+                            
+                            // Calcular ingredientes necesarios
+                            const recetaInfo = recetas[currentBrand].find(r => r.nombre === receta);
+                            if (recetaInfo) {
+                                recetaInfo.ingredientes.forEach(ing => {
+                                    if (!ingredientesDia[ing.nombre]) {
+                                        ingredientesDia[ing.nombre] = {
+                                            cantidad: 0,
+                                            unidad: ing.unidad
+                                        };
+                                    }
+                                    ingredientesDia[ing.nombre].cantidad += ing.cantidad * cantidad;
+                                });
+                            }
+                        }
+                    });
+                    
+                    // Hoja de producción del día
+                    if (produccionDia.length > 0) {
+                        const wsProduccion = XLSX.utils.json_to_sheet(produccionDia);
+                        XLSX.utils.book_append_sheet(workbook, wsProduccion, `Producción ${dia}`);
+                        
+                        // Hoja de ingredientes del día
+                        const ingredientesData = Object.entries(ingredientesDia).map(([nombre, datos]) => ({
+                            'Ingrediente': nombre,
+                            'Cantidad Total': datos.cantidad.toFixed(2),
+                            'Unidad': datos.unidad
+                        }));
+                        
+                        const wsIngredientes = XLSX.utils.json_to_sheet(ingredientesData);
+                        XLSX.utils.book_append_sheet(workbook, wsIngredientes, `Ingredientes ${dia}`);
+                    }
+                }
+            });
+            
+            // Hoja resumen de toda la semana
+            const resumenSemana = [];
+            const ingredientesSemana = {};
+            
+            diasSemana.forEach(dia => {
+                if (weeklyProduction[currentBrand][dia]) {
+                    Object.entries(weeklyProduction[currentBrand][dia]).forEach(([receta, cantidad]) => {
+                        if (cantidad > 0) {
+                            // Agregar al resumen de la semana
+                            const existente = resumenSemana.find(item => item.Receta === receta);
+                            if (existente) {
+                                existente[dia.charAt(0).toUpperCase() + dia.slice(1)] = cantidad;
+                            } else {
+                                const nuevo = { 'Receta': receta };
+                                nuevo[dia.charAt(0).toUpperCase() + dia.slice(1)] = cantidad;
+                                resumenSemana.push(nuevo);
+                            }
+                            
+                            // Calcular ingredientes necesarios para la semana
+                            const recetaInfo = recetas[currentBrand].find(r => r.nombre === receta);
+                            if (recetaInfo) {
+                                recetaInfo.ingredientes.forEach(ing => {
+                                    if (!ingredientesSemana[ing.nombre]) {
+                                        ingredientesSemana[ing.nombre] = {
+                                            cantidad: 0,
+                                            unidad: ing.unidad
+                                        };
+                                    }
+                                    ingredientesSemana[ing.nombre].cantidad += ing.cantidad * cantidad;
+                                });
+                            }
+                        }
+                    });
+                }
+            });
+            
+            // Hoja de resumen de la semana
+            if (resumenSemana.length > 0) {
+                const wsResumen = XLSX.utils.json_to_sheet(resumenSemana);
+                XLSX.utils.book_append_sheet(workbook, wsResumen, "Resumen Semanal");
+                
+                // Hoja de ingredientes de la semana
+                const ingredientesData = Object.entries(ingredientesSemana).map(([nombre, datos]) => ({
+                    'Ingrediente': nombre,
+                    'Cantidad Total': datos.cantidad.toFixed(2),
+                    'Unidad': datos.unidad
+                }));
+                
+                const wsIngredientesSemana = XLSX.utils.json_to_sheet(ingredientesData);
+                XLSX.utils.book_append_sheet(workbook, wsIngredientesSemana, "Ingredientes Semana");
+            }
+            
+            XLSX.writeFile(workbook, `Producción_Semanal_${brandName}.xlsx`);
+        }
+        
+        function exportarTodo() {
+            const workbook = XLSX.utils.book_new();
+            const brandName = currentBrand === 'cheese' ? 'Cheese_N_Burger' : 'Pit_Masters';
+            
+            // Hoja de ingredientes
+            const ingredientesData = ingredientes.map(i => ({
+                'Ingrediente': i.nombre,
+                'Unidad': i.unidad
+            }));
+            
+            const wsIngredientes = XLSX.utils.json_to_sheet(ingredientesData);
+            XLSX.utils.book_append_sheet(workbook, wsIngredientes, "Ingredientes");
+            
+            // Hoja de recetas
+            const recetasData = recetas[currentBrand].map(r => ({
+                'Receta': r.nombre,
+                'Categoría': r.categoria,
+                'Ingredientes': r.ingredientes.map(i => `${i.nombre} (${i.cantidad} ${i.unidad})`).join(', ')
+            }));
+            
+            const wsRecetas = XLSX.utils.json_to_sheet(recetasData);
+            XLSX.utils.book_append_sheet(workbook, wsRecetas, "Resumen Recetas");
+            
+            // Hoja detallada de ingredientes por receta
+            const ingredientesRecetaData = [];
+            recetas[currentBrand].forEach(r => {
+                r.ingredientes.forEach(i => {
+                    ingredientesRecetaData.push({
+                        'Receta': r.nombre,
+                        'Ingrediente': i.nombre,
+                        'Cantidad': i.cantidad,
+                        'Unidad': i.unidad
+                    });
+                });
+            });
+            
+            const wsIngredientesReceta = XLSX.utils.json_to_sheet(ingredientesRecetaData);
+            XLSX.utils.book_append_sheet(workbook, wsIngredientesReceta, "Ingredientes por Receta");
+            
+            // Hoja de histórico
+            if (historicalData[currentBrand].length > 0) {
+                const historicoData = historicalData[currentBrand].map(registro => ({
+                    'Fecha': registro.fecha,
+                    'Receta': registro.receta,
+                    'Cantidad Producida': registro.cantidad,
+                    'Venta Promedio Diaria': registro.ventaPromedio
+                }));
+                
+                const wsHistorico = XLSX.utils.json_to_sheet(historicoData);
+                XLSX.utils.book_append_sheet(workbook, wsHistorico, "Histórico de Producción");
+            }
+            
+            XLSX.writeFile(workbook, `Reporte_Completo_${brandName}.xlsx`);
+        }
+        
+        // Inicializar la aplicación
+        window.addEventListener('DOMContentLoaded', () => {
+            cargarDatos();
+        });
+    </script>
+</body>
+</html>
